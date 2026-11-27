@@ -235,7 +235,7 @@ describe('#pomSubmissionController', () => {
     expect(result).toContain('674a1b2c3d4e5f6789012347')
     expect(result).toContain('Submitted')
     expect(fetchMock).toHaveBeenCalledWith(
-      new URL('/pom-submissions', 'http://localhost:3001'),
+      new URL('/pom-submissions', 'http://localhost:8086'),
       {
         method: 'POST',
         headers: {
@@ -384,7 +384,7 @@ describe('#pomSubmissionController', () => {
     expect(result).toContain('data-scroll-to="amend-single"')
     expect(result).toContain('674a1b2c3d4e5f6789012348')
     expect(fetchMock).toHaveBeenCalledWith(
-      new URL('/pom-submissions', 'http://localhost:3001'),
+      new URL('/pom-submissions', 'http://localhost:8086'),
       {
         method: 'PATCH',
         headers: {
@@ -423,7 +423,7 @@ describe('#pomSubmissionController', () => {
     expect(result).toContain('data-scroll-to="batch-upsert"')
     expect(result).toContain('674a1b2c3d4e5f6789012348')
     expect(fetchMock).toHaveBeenCalledWith(
-      new URL('/pom-submissions/upsert-batch', 'http://localhost:3001'),
+      new URL('/pom-submissions/upsert-batch', 'http://localhost:8086'),
       {
         method: 'POST',
         headers: {
@@ -595,7 +595,7 @@ describe('#pomSubmissionController', () => {
     expect(fetchMock).toHaveBeenCalledWith(
       new URL(
         '/pom-submissions/674a1b2c3d4e5f6789012346',
-        'http://localhost:3001'
+        'http://localhost:8086'
       ),
       {
         method: 'GET',

@@ -16,6 +16,7 @@ const secondExampleYear = 2026
 const exampleYears = [firstExampleYear, secondExampleYear]
 const exampleQuarters = ['Quarter 1', 'Quarter 2']
 const memberFullSetStartYear = 2021
+const multipleMemberFullSetCount = 4
 
 function yearsThrough(startYear, endYear) {
   const years = []
@@ -60,6 +61,7 @@ export const exampleKinds = [
   separator,
   { value: 'batch-two', text: 'Batch - two submissions' },
   { value: 'batch-member', text: 'Batch - member full set' },
+  { value: 'batch-members', text: 'Batch - multiple members full set' },
   { value: 'batch-empty', text: 'Batch - empty' },
   { value: 'batch-null', text: 'Batch - null item' },
   { value: 'batch-repeated', text: 'Batch - repeated key' },
@@ -278,6 +280,27 @@ function batchMemberFullSet() {
   )
 }
 
+// 2026 stops at Quarter 3. The single-member full set still includes Quarter 4.
+function batchMultipleMembersFullSet() {
+  const submissions = []
+
+  for (
+    let memberIndex = 0;
+    memberIndex < multipleMemberFullSetCount;
+    memberIndex += 1
+  ) {
+    submissions.push(
+      ...batchMemberFullSet().filter(
+        (submission) =>
+          submission.compliancePeriodYear !== secondExampleYear ||
+          submission.compliancePeriodQuarter !== 'Quarter 4'
+      )
+    )
+  }
+
+  return submissions
+}
+
 function batchEmpty() {
   return []
 }
@@ -361,6 +384,7 @@ const builders = {
   'invalid-unknown': unknownProperty,
   'batch-two': batchTwo,
   'batch-member': batchMemberFullSet,
+  'batch-members': batchMultipleMembersFullSet,
   'batch-empty': batchEmpty,
   'batch-null': batchNullItem,
   'batch-repeated': batchRepeated,

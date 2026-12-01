@@ -957,8 +957,20 @@ describe('#buildExampleSubmission', () => {
 
     const membersSet = parsedExample('batch-members')
     const memberIds = [...new Set(membersSet.map((item) => item.memberOrgId))]
+    const multipleMemberSchemeOrgIds = [
+      '674a1b2c3d4e5f6789012345',
+      '674a1b2c3d4e5f6789012346',
+      '674a1b2c3d4e5f6789012347',
+      '674a1b2c3d4e5f6789012348'
+    ]
+    const membersPerScheme = 2
+    const submissionsPerMember = 23
 
-    expect(membersSet).toHaveLength(92)
+    expect(membersSet).toHaveLength(
+      multipleMemberSchemeOrgIds.length *
+        membersPerScheme *
+        submissionsPerMember
+    )
     expect(
       membersSet.some(
         (item) =>
@@ -966,47 +978,69 @@ describe('#buildExampleSubmission', () => {
           item.compliancePeriodQuarter === 'Quarter 4'
       )
     ).toBe(false)
-    expect(JSON.stringify(membersSet, null, 2).length).toBeLessThan(100_000)
-    expect(
-      membersSet.every(
-        (item) => item.schemeOrgId === '674a1b2c3d4e5f6789012345'
-      )
-    ).toBe(true)
-    expect(memberIds).toHaveLength(4)
+    expect(JSON.stringify(membersSet, null, 2).length).toBeLessThan(150_000)
+    expect([...new Set(membersSet.map((item) => item.schemeOrgId))]).toEqual(
+      multipleMemberSchemeOrgIds
+    )
+    expect(memberIds).toHaveLength(
+      multipleMemberSchemeOrgIds.length * membersPerScheme
+    )
     expect(memberIds.every((id) => /^[0-9a-f]{24}$/.test(id))).toBe(true)
 
-    for (const memberOrgId of memberIds) {
-      const submissions = membersSet.filter(
-        (item) => item.memberOrgId === memberOrgId
-      )
-      const memberPeriods = submissions.map(
-        (item) => `${item.compliancePeriodYear} ${item.compliancePeriodQuarter}`
+    for (const [
+      schemeIndex,
+      schemeOrgId
+    ] of multipleMemberSchemeOrgIds.entries()) {
+      const schemeMemberIds = memberIds.slice(
+        schemeIndex * membersPerScheme,
+        (schemeIndex + 1) * membersPerScheme
       )
 
-      expect(new Set(submissions.map((item) => item.memberName)).size).toBe(1)
-      expect(memberPeriods).toEqual(
-        memberYears.flatMap((year) =>
-          (year === 2026
-            ? memberQuarters.filter((quarter) => quarter !== 'Quarter 4')
-            : memberQuarters
-          ).map((quarter) => `${year} ${quarter}`)
+      expect(schemeMemberIds).toHaveLength(membersPerScheme)
+
+      for (const memberOrgId of schemeMemberIds) {
+        const submissions = membersSet.filter(
+          (item) => item.memberOrgId === memberOrgId
         )
-      )
-      expect(
-        submissions.every(
+        const memberPeriods = submissions.map(
           (item) =>
-            item.memberBprn === `BPRN-EA-${item.compliancePeriodYear}-000123` &&
-            item.tonnageEntries.length === 2
+            `${item.compliancePeriodYear} ${item.compliancePeriodQuarter}`
         )
-      ).toBe(true)
+
+        expect(new Set(submissions.map((item) => item.memberName)).size).toBe(1)
+        expect(
+          submissions.every((item) => item.schemeOrgId === schemeOrgId)
+        ).toBe(true)
+        expect(memberPeriods).toEqual(
+          memberYears.flatMap((year) =>
+            (year === 2026
+              ? memberQuarters.filter((quarter) => quarter !== 'Quarter 4')
+              : memberQuarters
+            ).map((quarter) => `${year} ${quarter}`)
+          )
+        )
+        expect(
+          submissions.every(
+            (item) =>
+              item.memberBprn ===
+                `BPRN-EA-${item.compliancePeriodYear}-000123` &&
+              item.tonnageEntries.length === 2
+          )
+        ).toBe(true)
+      }
     }
 
     const updatedMembersSet = parsedExample('batch-members')
     const updatedMemberIds = [
       ...new Set(updatedMembersSet.map((item) => item.memberOrgId))
     ]
-    expect(updatedMemberIds).toHaveLength(4)
+    expect(updatedMemberIds).toHaveLength(
+      multipleMemberSchemeOrgIds.length * membersPerScheme
+    )
     expect(updatedMemberIds.some((id) => memberIds.includes(id))).toBe(false)
+    expect([
+      ...new Set(updatedMembersSet.map((item) => item.schemeOrgId))
+    ]).toEqual(multipleMemberSchemeOrgIds)
 
     expect(parsedExample('batch-empty')).toEqual([])
 

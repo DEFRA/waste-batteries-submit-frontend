@@ -123,11 +123,15 @@ describe('#pomSubmissionController', () => {
     ).toHaveLength(3)
     expect(result).toContain('Batch - two submissions')
     expect(result).toContain('Batch - member full set')
+    expect(result).toContain('Batch - multiple members full set')
     expect(result).toContain('Batch - empty')
     expect(result.indexOf('Batch - two submissions')).toBeLessThan(
       result.indexOf('Batch - member full set')
     )
     expect(result.indexOf('Batch - member full set')).toBeLessThan(
+      result.indexOf('Batch - multiple members full set')
+    )
+    expect(result.indexOf('Batch - multiple members full set')).toBeLessThan(
       result.indexOf('Batch - empty')
     )
     expect(result).toContain('Batch - null item')
@@ -235,7 +239,7 @@ describe('#pomSubmissionController', () => {
     expect(result).toContain('674a1b2c3d4e5f6789012347')
     expect(result).toContain('Submitted')
     expect(fetchMock).toHaveBeenCalledWith(
-      new URL('/pom-submissions', 'http://localhost:3001'),
+      new URL('/pom-submissions', 'http://localhost:8086'),
       {
         method: 'POST',
         headers: {
@@ -384,7 +388,7 @@ describe('#pomSubmissionController', () => {
     expect(result).toContain('data-scroll-to="amend-single"')
     expect(result).toContain('674a1b2c3d4e5f6789012348')
     expect(fetchMock).toHaveBeenCalledWith(
-      new URL('/pom-submissions', 'http://localhost:3001'),
+      new URL('/pom-submissions', 'http://localhost:8086'),
       {
         method: 'PATCH',
         headers: {
@@ -423,7 +427,7 @@ describe('#pomSubmissionController', () => {
     expect(result).toContain('data-scroll-to="batch-upsert"')
     expect(result).toContain('674a1b2c3d4e5f6789012348')
     expect(fetchMock).toHaveBeenCalledWith(
-      new URL('/pom-submissions/upsert-batch', 'http://localhost:3001'),
+      new URL('/pom-submissions/upsert-batch', 'http://localhost:8086'),
       {
         method: 'POST',
         headers: {
@@ -595,7 +599,7 @@ describe('#pomSubmissionController', () => {
     expect(fetchMock).toHaveBeenCalledWith(
       new URL(
         '/pom-submissions/674a1b2c3d4e5f6789012346',
-        'http://localhost:3001'
+        'http://localhost:8086'
       ),
       {
         method: 'GET',
@@ -892,6 +896,7 @@ describe('#buildExampleSubmission', () => {
       '....................',
       'Batch - two submissions',
       'Batch - member full set',
+      'Batch - multiple members full set',
       'Batch - empty',
       'Batch - null item',
       'Batch - repeated key',
@@ -949,6 +954,59 @@ describe('#buildExampleSubmission', () => {
     expect(new Set(updatedMemberSet.map((item) => item.memberOrgId)).size).toBe(
       1
     )
+
+    const membersSet = parsedExample('batch-members')
+    const memberIds = [...new Set(membersSet.map((item) => item.memberOrgId))]
+
+    expect(membersSet).toHaveLength(92)
+    expect(
+      membersSet.some(
+        (item) =>
+          item.compliancePeriodYear === 2026 &&
+          item.compliancePeriodQuarter === 'Quarter 4'
+      )
+    ).toBe(false)
+    expect(JSON.stringify(membersSet, null, 2).length).toBeLessThan(100_000)
+    expect(
+      membersSet.every(
+        (item) => item.schemeOrgId === '674a1b2c3d4e5f6789012345'
+      )
+    ).toBe(true)
+    expect(memberIds).toHaveLength(4)
+    expect(memberIds.every((id) => /^[0-9a-f]{24}$/.test(id))).toBe(true)
+
+    for (const memberOrgId of memberIds) {
+      const submissions = membersSet.filter(
+        (item) => item.memberOrgId === memberOrgId
+      )
+      const memberPeriods = submissions.map(
+        (item) => `${item.compliancePeriodYear} ${item.compliancePeriodQuarter}`
+      )
+
+      expect(new Set(submissions.map((item) => item.memberName)).size).toBe(1)
+      expect(memberPeriods).toEqual(
+        memberYears.flatMap((year) =>
+          (year === 2026
+            ? memberQuarters.filter((quarter) => quarter !== 'Quarter 4')
+            : memberQuarters
+          ).map((quarter) => `${year} ${quarter}`)
+        )
+      )
+      expect(
+        submissions.every(
+          (item) =>
+            item.memberBprn === `BPRN-EA-${item.compliancePeriodYear}-000123` &&
+            item.tonnageEntries.length === 2
+        )
+      ).toBe(true)
+    }
+
+    const updatedMembersSet = parsedExample('batch-members')
+    const updatedMemberIds = [
+      ...new Set(updatedMembersSet.map((item) => item.memberOrgId))
+    ]
+    expect(updatedMemberIds).toHaveLength(4)
+    expect(updatedMemberIds.some((id) => memberIds.includes(id))).toBe(false)
 
     expect(parsedExample('batch-empty')).toEqual([])
 

@@ -21,7 +21,7 @@ import { exampleKinds } from './example-submission.js'
 // The submissions API base URL in src/config/config.js stays. It is how this
 // service calls the Submissions API, and is not part of the temporary page.
 
-const maxJsonLength = 100_000
+const maxJsonLength = 150_000
 const maxStatusCodeLength = 3
 
 export const pomSubmission = {

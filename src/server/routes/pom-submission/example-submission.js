@@ -1,11 +1,26 @@
 import { randomBytes, randomInt } from 'node:crypto'
 
 // TEMPORARY. Delete this folder to remove the manual POM submission page.
-// The scheme stays fixed. Each example randomises the member id, name and tonnes
-// where that still fits the selected case.
+// Single examples use one scheme id. The multiple member batch starts at that
+// scheme and continues through the next ids, with several members on each
+// scheme. Each example randomises the member id, name and tonnes where that
+// still fits the selected case.
 // The API stores batteryCategory as Portable. A request posts chemistry only.
 
 const schemeOrgId = '674a1b2c3d4e5f6789012345'
+const multipleMemberSchemeCount = 4
+const membersPerScheme = 2
+
+function incrementedSchemeOrgId(offset) {
+  return (BigInt(`0x${schemeOrgId}`) + BigInt(offset))
+    .toString(16)
+    .padStart(schemeOrgId.length, '0')
+}
+
+const multipleMemberSchemeOrgIds = Array.from(
+  { length: multipleMemberSchemeCount },
+  (_, offset) => incrementedSchemeOrgId(offset)
+)
 const exampleSubmissionId = '674a1b2c3d4e5f6789012346'
 const tonnesDecimalPlaces = 3
 const memberOrgIdBytes = 12
@@ -16,7 +31,6 @@ const secondExampleYear = 2026
 const exampleYears = [firstExampleYear, secondExampleYear]
 const exampleQuarters = ['Quarter 1', 'Quarter 2']
 const memberFullSetStartYear = 2021
-const multipleMemberFullSetCount = 4
 
 function yearsThrough(startYear, endYear) {
   const years = []
@@ -281,21 +295,31 @@ function batchMemberFullSet() {
 }
 
 // 2026 stops at Quarter 3. The single-member full set still includes Quarter 4.
+// Schemes start at the main test id and increment by one. Each scheme has
+// several members, so a year of calculations can be read for one scheme or
+// for every scheme.
 function batchMultipleMembersFullSet() {
   const submissions = []
 
-  for (
-    let memberIndex = 0;
-    memberIndex < multipleMemberFullSetCount;
-    memberIndex += 1
-  ) {
-    submissions.push(
-      ...batchMemberFullSet().filter(
-        (submission) =>
-          submission.compliancePeriodYear !== secondExampleYear ||
-          submission.compliancePeriodQuarter !== 'Quarter 4'
+  for (const memberSchemeOrgId of multipleMemberSchemeOrgIds) {
+    for (
+      let memberIndex = 0;
+      memberIndex < membersPerScheme;
+      memberIndex += 1
+    ) {
+      submissions.push(
+        ...batchMemberFullSet()
+          .filter(
+            (submission) =>
+              submission.compliancePeriodYear !== secondExampleYear ||
+              submission.compliancePeriodQuarter !== 'Quarter 4'
+          )
+          .map((submission) => ({
+            ...submission,
+            schemeOrgId: memberSchemeOrgId
+          }))
       )
-    )
+    }
   }
 
   return submissions

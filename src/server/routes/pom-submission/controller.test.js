@@ -934,12 +934,9 @@ describe('#buildExampleSubmission', () => {
         memberQuarters.map((quarter) => `${year} ${quarter}`)
       )
     )
-    expect(
-      memberSet.every(
-        (item) =>
-          item.memberBprn === 'BPRN01193'
-      )
-    ).toBe(true)
+    expect(memberSet.every((item) => item.memberBprn === 'BPRN01193')).toBe(
+      true
+    )
     expect(memberSet.every((item) => item.tonnageEntries.length === 2)).toBe(
       true
     )

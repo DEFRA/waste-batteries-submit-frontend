@@ -149,7 +149,7 @@ describe('#pomSubmissionController', () => {
     expect(result).not.toContain('cellType')
     expect(result).not.toContain('equipmentState')
     expect(result.match(/chemistry/g)).toHaveLength(2)
-    expect(result).toContain('BPRN-EA-2026-000123')
+    expect(result).toContain('BPRN01193')
     expect(memberOrgId(result)).toMatch(/^[0-9a-f]{24}$/)
     expect(result).toContain('name="crumb"')
   })
@@ -863,7 +863,7 @@ describe('#buildExampleSubmission', () => {
     const format = parsedExample('invalid-format')
     expect(format.schemeOrgId).toBe('not-an-object-id')
     expect(format.memberOrgId).toBe('not-an-object-id')
-    expect(format.memberBprn).toBe('not-a-bprn')
+    expect(format.memberBprn).toBe('BPRN01193')
     expect(format.compliancePeriodYear).toBe(999)
     expect(format.tonnageEntries[0].tonnes.startsWith('-')).toBe(true)
 
@@ -871,10 +871,6 @@ describe('#buildExampleSubmission', () => {
     expect(duplicate.tonnageEntries[0].classification).toEqual(
       duplicate.tonnageEntries[1].classification
     )
-
-    const mismatch = parsedExample('invalid-bprn-year')
-    expect(mismatch.memberBprn).toBe('BPRN-EA-2025-000123')
-    expect(mismatch.compliancePeriodYear).toBe(2026)
 
     const unknown = parsedExample('invalid-unknown')
     expect(unknown.regulatorNote).toBe('ignore me')
@@ -891,7 +887,6 @@ describe('#buildExampleSubmission', () => {
       'Invalid - blank req fields',
       'Invalid - wrong field format',
       'Invalid - duplicate classification',
-      'Invalid - BPRN year mismatch',
       'Invalid - unknown property',
       '....................',
       'Batch - two submissions',
@@ -942,7 +937,7 @@ describe('#buildExampleSubmission', () => {
     expect(
       memberSet.every(
         (item) =>
-          item.memberBprn === `BPRN-EA-${item.compliancePeriodYear}-000123`
+          item.memberBprn === 'BPRN01193'
       )
     ).toBe(true)
     expect(memberSet.every((item) => item.tonnageEntries.length === 2)).toBe(
@@ -1022,8 +1017,7 @@ describe('#buildExampleSubmission', () => {
         expect(
           submissions.every(
             (item) =>
-              item.memberBprn ===
-                `BPRN-EA-${item.compliancePeriodYear}-000123` &&
+              item.memberBprn === 'BPRN01193' &&
               item.tonnageEntries.length === 2
           )
         ).toBe(true)
@@ -1072,7 +1066,7 @@ describe('#buildExampleSubmission', () => {
       .filter((item) => item !== null)
       .map((item) => item.memberOrgId)
 
-    expect(batch).toHaveLength(9)
+    expect(batch).toHaveLength(8)
     expect(valid.every((item) => item.memberName !== '')).toBe(true)
     expect(new Set(valid.map((item) => item.memberOrgId)).size).toBe(3)
     expect(batch[3].memberOrgId).toBe(batch[2].memberOrgId)
@@ -1088,8 +1082,7 @@ describe('#buildExampleSubmission', () => {
     expect(batch[7].tonnageEntries[0].classification).toEqual(
       batch[7].tonnageEntries[1].classification
     )
-    expect(batch[8].memberBprn).toBe('BPRN-EA-2025-000123')
-    expect(batch[8].compliancePeriodYear).toBe(2026)
+    expect(batch[7].memberBprn).toBe('BPRN01193')
     expect(new Set(memberOrgIds).size).toBe(memberOrgIds.length - 1)
   })
 

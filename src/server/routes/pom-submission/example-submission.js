@@ -52,7 +52,7 @@ const memberFullSetQuarters = [
   'Quarter 3',
   'Quarter 4'
 ]
-const memberBprnReference = '000123'
+const memberBprnExample = 'BPRN01193'
 const examplePageNumber = 1
 const examplePageSize = 10
 const dottedLine = '....................'
@@ -70,7 +70,6 @@ export const exampleKinds = [
   { value: 'invalid-blank', text: 'Invalid - blank req fields' },
   { value: 'invalid-format', text: 'Invalid - wrong field format' },
   { value: 'invalid-duplicate', text: 'Invalid - duplicate classification' },
-  { value: 'invalid-bprn-year', text: 'Invalid - BPRN year mismatch' },
   { value: 'invalid-unknown', text: 'Invalid - unknown property' },
   separator,
   { value: 'batch-two', text: 'Batch - two submissions' },
@@ -120,8 +119,8 @@ function negativeTonnes() {
   return `-${tonnes()}`
 }
 
-function memberBprn(year) {
-  return `BPRN-EA-${year}-${memberBprnReference}`
+function memberBprn() {
+  return memberBprnExample
 }
 
 function member() {
@@ -131,7 +130,7 @@ function member() {
     schemeOrgId,
     memberOrgId: randomBytes(memberOrgIdBytes).toString('hex'),
     memberName,
-    memberBprn: memberBprn(secondExampleYear),
+    memberBprn: memberBprn(),
     schemeMembershipRef: 'SCH-00417',
     compliancePeriodYear: secondExampleYear,
     compliancePeriodQuarter: 'Quarter 2',
@@ -236,7 +235,7 @@ function wrongFormat() {
     ...member(),
     schemeOrgId: 'not-an-object-id',
     memberOrgId: 'not-an-object-id',
-    memberBprn: 'not-a-bprn',
+    memberBprn: memberBprn(),
     compliancePeriodYear: 999,
     tonnageEntries: [entry(0, negativeTonnes())]
   }
@@ -251,13 +250,6 @@ function duplicateClassification() {
       { classification, tonnes: tonnes() },
       { classification: { ...classification }, tonnes: tonnes() }
     ]
-  }
-}
-
-function bprnYearMismatch() {
-  return {
-    ...minimumSubmission(),
-    memberBprn: memberBprn(firstExampleYear)
   }
 }
 
@@ -283,7 +275,7 @@ function batchMemberFullSet() {
         schemeOrgId: identity.schemeOrgId,
         memberOrgId: identity.memberOrgId,
         memberName: identity.memberName,
-        memberBprn: memberBprn(year),
+        memberBprn: memberBprn(),
         schemeMembershipRef: identity.schemeMembershipRef,
         compliancePeriodYear: year,
         compliancePeriodQuarter: quarter,
@@ -366,8 +358,7 @@ function batchMixedErrors() {
       ...minimumSubmission(),
       tonnageEntries: [entry(0, '12.5')]
     },
-    duplicateClassification(),
-    bprnYearMismatch()
+    duplicateClassification()
   ]
 }
 
@@ -404,7 +395,6 @@ const builders = {
   'invalid-blank': blankRequired,
   'invalid-format': wrongFormat,
   'invalid-duplicate': duplicateClassification,
-  'invalid-bprn-year': bprnYearMismatch,
   'invalid-unknown': unknownProperty,
   'batch-two': batchTwo,
   'batch-member': batchMemberFullSet,

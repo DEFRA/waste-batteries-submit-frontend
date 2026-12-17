@@ -909,7 +909,7 @@ describe('#buildExampleSubmission', () => {
     const two = parsedExample('batch-two')
 
     expect(two).toHaveLength(2)
-    expect(two[0].schemeOrgId).toBe('674a1b2c3d4e5f6789012345')
+    expect(two[0].schemeOrgId).toBe('000000000000000000000001')
     expect(two[1].schemeOrgId).toBe(two[0].schemeOrgId)
     expect(two[0].memberOrgId).not.toBe(two[1].memberOrgId)
     expect(two[0].tonnageEntries).toHaveLength(2)
@@ -924,7 +924,7 @@ describe('#buildExampleSubmission', () => {
 
     expect(memberSet).toHaveLength(24)
     expect(
-      memberSet.every((item) => item.schemeOrgId === '674a1b2c3d4e5f6789012345')
+      memberSet.every((item) => item.schemeOrgId === '000000000000000000000001')
     ).toBe(true)
     expect(new Set(memberSet.map((item) => item.memberOrgId)).size).toBe(1)
     expect(memberSet[0].memberOrgId).toMatch(/^[0-9a-f]{24}$/)
@@ -950,10 +950,10 @@ describe('#buildExampleSubmission', () => {
     const membersSet = parsedExample('batch-members')
     const memberIds = [...new Set(membersSet.map((item) => item.memberOrgId))]
     const multipleMemberSchemeOrgIds = [
-      '674a1b2c3d4e5f6789012345',
-      '674a1b2c3d4e5f6789012346',
-      '674a1b2c3d4e5f6789012347',
-      '674a1b2c3d4e5f6789012348'
+      '000000000000000000000001',
+      '000000000000000000000002',
+      '000000000000000000000003',
+      '000000000000000000000004'
     ]
     const membersPerScheme = 2
     const submissionsPerMember = 23
@@ -1091,7 +1091,7 @@ describe('#buildExampleSubmission', () => {
 
   test('Should build a scheme list request with years and quarters', () => {
     expect(parsedExample('get-by-scheme')).toEqual({
-      schemeOrgId: '674a1b2c3d4e5f6789012345',
+      schemeOrgId: '000000000000000000000001',
       compliancePeriodYears: [2025, 2026],
       compliancePeriodQuarters: ['Quarter 1', 'Quarter 2']
     })

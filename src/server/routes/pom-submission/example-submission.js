@@ -7,7 +7,7 @@ import { randomBytes, randomInt } from 'node:crypto'
 // still fits the selected case.
 // The API stores batteryCategory as Portable. A request posts chemistry only.
 
-const schemeOrgId = '674a1b2c3d4e5f6789012345'
+const schemeOrgId = '000000000000000000000001'
 const multipleMemberSchemeCount = 4
 const membersPerScheme = 2
 
